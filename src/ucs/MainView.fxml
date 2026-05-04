@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.canvas.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ucs.MainController"
+            prefWidth="1350" prefHeight="830"
+            styleClass="root-pane">
+
+    <!-- ═══ HEADER ═══════════════════════════════════════════════════════ -->
+    <top>
+        <HBox styleClass="header" alignment="CENTER_LEFT" spacing="16">
+            <padding><Insets top="10" right="25" bottom="10" left="20"/></padding>
+            <StackPane styleClass="logo-badge">
+                <Label text="✦" styleClass="logo-icon"/>
+            </StackPane>
+            <VBox spacing="2">
+                <Label text="GPS simplifié · Villes tunisiennes" styleClass="title-label"/>
+                <Label text="Navigation intelligente" styleClass="subtitle-label"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="TP n°7 - IA &amp; Recherche" styleClass="version-badge"/>
+            <Button fx:id="btnCalibrer" text="📍 Calibrer" onAction="#toggleCalibrage" styleClass="btn-outline"/>
+        </HBox>
+    </top>
+
+    <!-- ═══ GAUCHE : Contrôle / paramètres ═══════════════════════════════ -->
+    <left>
+        <VBox prefWidth="270" styleClass="control-panel">
+            <padding><Insets top="20" right="18" bottom="20" left="18"/></padding>
+
+            <!-- Paramètres -->
+            <Label text="⚙️PARAMÈTRES" styleClass="section-title"/>
+            <Separator styleClass="divider"/>
+            <Region prefHeight="12"/>
+
+            <Label text="Départ" styleClass="field-label"/>
+            <ComboBox fx:id="cbDepart" styleClass="combo-dark"/>
+            <Region prefHeight="10"/>
+
+            <Label text="Arrivée" styleClass="field-label"/>
+            <ComboBox fx:id="cbArrivee" styleClass="combo-dark"/>
+            <Region prefHeight="10"/>
+
+            <Label text="Algorithme" styleClass="field-label"/>
+            <ComboBox fx:id="cbAlgorithme" styleClass="combo-dark"/>
+            <Region prefHeight="10"/>
+
+            <Label text="Heuristique" styleClass="field-label"/>
+            <ComboBox fx:id="cbHeuristique" styleClass="combo-dark"/>
+            <Region prefHeight="16"/>
+
+            <!-- Mode exécution -->
+            <Label text=" MODE" styleClass="section-title"/>
+            <Separator styleClass="divider"/>
+            <Region prefHeight="8"/>
+
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <RadioButton fx:id="rbAuto" text="Auto" styleClass="radio-custom"/>
+                <RadioButton fx:id="rbManuel" text="Pas à pas" styleClass="radio-custom"/>
+            </HBox>
+
+            <VBox fx:id="vitesseBox" spacing="4">
+                <Region prefHeight="8"/>
+                <Label text="Vitesse (ms)" styleClass="field-label"/>
+                <Slider fx:id="sldVitesse" min="200" max="2000" value="800" styleClass="slider-glow"/>
+            </VBox>
+
+            <Region prefHeight="20"/>
+            <!-- Boutons action -->
+            <Button fx:id="btnLancer" text="▶ LANCER" onAction="#onLancer" styleClass="btn-primary"/>
+            <Region prefHeight="8"/>
+            <Button fx:id="btnSuivant" text="⏭ PAS SUIVANT" onAction="#onSuivant" disable="true" styleClass="btn-secondary"/>
+            <Region prefHeight="8"/>
+            <Button fx:id="btnReset" text="↺ RÉINITIALISER" onAction="#onReset" styleClass="btn-outline"/>
+
+            <Region prefHeight="20"/>
+
+            <!-- Résultats -->
+            <Label text="📊 RÉSULTATS" styleClass="section-title"/>
+            <Separator styleClass="divider"/>
+            <Region prefHeight="8"/>
+			<VBox styleClass="metric-card" HBox.hgrow="ALWAYS">
+            <Label text="Chemin optimal" styleClass="field-label"/>
+            
+            <Label fx:id="lblResultat" text="—" wrapText="true" styleClass="result-text"/>
+</VBox>
+            <HBox spacing="12" alignment="CENTER">
+                <VBox styleClass="metric-card" HBox.hgrow="ALWAYS">
+                    <Label text="COÛT" styleClass="metric-label"/>
+                    <Label fx:id="lblCout" text="—" styleClass="metric-value"/>
+                </VBox>
+                <VBox styleClass="metric-card" HBox.hgrow="ALWAYS">
+                    <Label text="NŒUDS" styleClass="metric-label"/>
+                    <Label fx:id="lblNoeudsClosed" text="—" styleClass="metric-value"/>
+                </VBox>
+            </HBox>
+
+            <Region prefHeight="16"/>
+
+            <!-- Légende -->
+            <Label text="🔍 LÉGENDE" styleClass="section-title"/>
+            <Separator styleClass="divider"/>
+            <Region prefHeight="8"/>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="●" style="-fx-text-fill:#64b5f6; -fx-font-size:14px;"/>
+                <Label text="Départ" styleClass="legend-label"/>
+                <Label text="●" style="-fx-text-fill:#ff8a65; -fx-font-size:14px;"/>
+                <Label text="Arrivée" styleClass="legend-label"/>
+            </HBox>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="●" style="-fx-text-fill:#81c784; -fx-font-size:14px;"/>
+                <Label text="Chemin optimal" styleClass="legend-label"/>
+                <Label text="●" style="-fx-text-fill:#ffb74d; -fx-font-size:14px;"/>
+                <Label text="Exploré" styleClass="legend-label"/>
+            </HBox>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="①" style="-fx-text-fill:#ffd966; -fx-font-size:13px;"/>
+                <Label text="Ordre d'exploration" styleClass="legend-label"/>
+            </HBox>
+        </VBox>
+    </left>
+
+    <!-- ═══ CENTRE : Carte interactive ════════════════════════════════ -->
+    <center>
+        <VBox styleClass="map-container" alignment="TOP_CENTER">
+            <Canvas fx:id="mapCanvas" width="640" height="720" styleClass="map-canvas"/>
+        </VBox>
+    </center>
+
+    <!-- ═══ DROITE : Console de suivi ════════════════════════════════ -->
+    <right>
+    <VBox prefWidth="360" styleClass="console-panel">
+
+        <!-- En-tête console -->
+        <HBox styleClass="console-header" alignment="CENTER_LEFT" spacing="8">
+            <Label text="" style="-fx-text-fill:#bb86fc; -fx-font-size:13px;"/>
+            <Label text="TRACE D'EXÉCUTION" styleClass="console-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+           
+        </HBox>
+
+        <!-- Bandeau itération -->
+        <HBox styleClass="iter-panel" alignment="CENTER_LEFT" spacing="12">
+            <VBox HBox.hgrow="ALWAYS" spacing="2">
+                <Label text="ITÉRATION" styleClass="iter-label"/>
+                <Label fx:id="lblIterCourante" text="—" styleClass="iter-value"/>
+            </VBox>
+            <VBox spacing="2" alignment="CENTER_RIGHT">
+                <Label text="NŒUD COURANT" styleClass="iter-label"/>
+                <Label fx:id="lblNoeudCourant" text="—" styleClass="iter-node"/>
+            </VBox>
+        </HBox>
+
+        <!-- Conteneur pour Open List et Closed List côte à côte -->
+        <HBox spacing="10" VBox.vgrow="ALWAYS" style="-fx-padding: 8 10 8 10;">
+            <!-- Open List (gauche) -->
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="6">
+                    <Label text="📌 OPEN LIST" styleClass="list-title"/>
+                    <Label fx:id="lblOpenCount" text="(0)" styleClass="list-count"/>
+                    <Label text="triée par f(n)" styleClass="list-hint"/>
+                </HBox>
+                <ScrollPane styleClass="list-scroll" fitToWidth="true" prefHeight="180" VBox.vgrow="ALWAYS">
+                    <VBox fx:id="openListBox" styleClass="list-box" spacing="2"/>
+                </ScrollPane>
+            </VBox>
+
+            <!-- Closed List (droite) -->
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="6">
+                    <Label text="✅ CLOSED LIST" styleClass="list-title"/>
+                    <Label text="ordre d'exploration" styleClass="list-hint"/>
+                </HBox>
+                <ScrollPane styleClass="list-scroll" fitToWidth="true" prefHeight="180" VBox.vgrow="ALWAYS">
+                    <VBox fx:id="closedListBox" styleClass="list-box" spacing="2"/>
+                </ScrollPane>
+            </VBox>
+        </HBox>
+
+        <!-- Log détaillé -->
+        <HBox styleClass="log-header" alignment="CENTER_LEFT" spacing="6">
+            <Label text="📄 LOG" styleClass="log-title"/>
+        </HBox>
+        <TextArea fx:id="traceArea" editable="false" styleClass="log-area" VBox.vgrow="ALWAYS"/>
+
+    </VBox>
+</right>
+
+</BorderPane>
